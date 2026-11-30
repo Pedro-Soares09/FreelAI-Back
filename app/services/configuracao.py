@@ -39,9 +39,6 @@ PARAMETROS: dict[str, Parametro] = {
     "confirmacao_conclusao_min": Parametro(
         1440, 3, "Prazo após o fim do serviço para o contratante confirmar a conclusão"
     ),
-    "liberacao_parcial_min": Parametro(
-        4320, 6, "Prazo após o fim do serviço para liberar 50% quando não há validação facial"
-    ),
     "avaliacao_prazo_min": Parametro(2880, 3, "Prazo para avaliar após a conclusão"),
     "tolerancia_falta_min": Parametro(30, 1, "Atraso após o início que permite registrar falta"),
     "checkin_antecedencia_min": Parametro(
@@ -53,12 +50,6 @@ PARAMETROS: dict[str, Parametro] = {
     "contraproposta_max_pct": Parametro(50, 50, "Acréscimo máximo de uma contraproposta"),
     "taxa_plataforma_pct": Parametro(
         10, 10, "Taxa da plataforma sobre o valor do serviço", inteiro=False
-    ),
-    "liberacao_parcial_pct": Parametro(
-        50,
-        50,
-        "Parcela liberada ao profissional quando não há validação facial no prazo",
-        inteiro=False,
     ),
     "peso_localizacao": Parametro(0.40, 0.40, "Peso da localização no match", inteiro=False),
     "peso_habilidades": Parametro(0.30, 0.30, "Peso das habilidades no match", inteiro=False),

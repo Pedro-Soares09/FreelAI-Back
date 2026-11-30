@@ -144,9 +144,7 @@ Rotas (tag `pagamentos`):
   libera o valor integral ao profissional.
 
 Varreduras registradas pelo módulo: `conclusao_automatica` (sem resposta do contratante em
-`confirmacao_conclusao_min`), `liberacao_parcial` (sem validação facial em
-`liberacao_parcial_min`, libera `liberacao_parcial_pct` ao profissional e estorna o restante)
-e `expiracao_pagamentos` (cobrança não paga em `prazo_pagamento_min` expira e a vaga volta a
+`confirmacao_conclusao_min`) e `expiracao_pagamentos` (cobrança não paga em `prazo_pagamento_min` expira e a vaga volta a
 `publicada`). Lançamentos nunca são alterados nem removidos: a soma das saídas de um
 pagamento encerrado é sempre igual ao valor retido.
 
@@ -175,8 +173,8 @@ Rotas administrativas (exigem conta com papel `admin`):
 
 O contratante dono da vaga pode contestar o serviço dentro das **24 horas** de confirmação
 (`confirmacao_conclusao_min`) após o fim previsto do serviço, enquanto o pagamento estiver `retido`
-(`app/services/disputas.py`). A abertura trava a vaga em `em_disputa`, impedindo que a varredura de
-72h (`liberacao_parcial`) libere o valor automaticamente.
+(`app/services/disputas.py`). A abertura trava a vaga em `em_disputa`, impedindo que a conclusão automática
+movimente o pagamento.
 
 O administrador decide em até 48h úteis usando exclusivamente as funções do livro de lançamentos
 (`app/services/pagamentos.py`):

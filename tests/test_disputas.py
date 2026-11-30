@@ -62,10 +62,9 @@ def test_contestacao_em_24h_trava_a_vaga_em_disputa_e_varredura_de_72h_nao_liber
     db.refresh(cenario.vaga)
     assert cenario.vaga.estado == EstadoVaga.EM_DISPUTA
 
-    # Avança mais de 72h após o fim do serviço e roda as varreduras de conclusão e liberação parcial
+    # Avança mais de 72h após o fim do serviço e roda a varredura de conclusão automática
     avancar_relogio(timedelta(days=5))
     assert pagamentos.concluir_automaticamente(db) == 0
-    assert pagamentos.liberar_parcialmente_sem_validacao(db) == 0
 
     db.refresh(cenario.vaga)
     db.refresh(pagamento)

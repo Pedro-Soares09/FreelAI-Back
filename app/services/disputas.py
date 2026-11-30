@@ -7,8 +7,7 @@ Regras:
   sobre cobrança não paga não movimenta dinheiro: o reembolso total cancela a cobrança e os
   demais resultados reemitem a cobrança com o valor devido.
 - Abrir a disputa trava a vaga em `EstadoVaga.EM_DISPUTA` (`em_disputa`), impedindo que a
-  varredura das 24h (`conclusao_automatica`) ou a varredura das 72h (`liberacao_parcial`)
-  movimente o pagamento.
+  varredura das 24h (`conclusao_automatica`) movimente o pagamento.
 - O administrador decide em até 48h úteis com um dos 3 resultados, usando exclusivamente as
   funções do livro de lançamentos da US39 (`app.services.pagamentos`):
   1. `reembolso_total` -> `pagamentos.estornar_integral(db, pagamento)`

@@ -10,14 +10,12 @@ from tests.fabricas import cabecalho, criar_usuario
 def test_padroes_de_producao_usam_prazos_reais():
     assert configuracao.get("janela_aceite_min", perfil="producao") == 30
     assert configuracao.get("prazo_pagamento_min", perfil="producao") == 15
-    assert configuracao.get("liberacao_parcial_min", perfil="producao") == 72 * 60
     assert configuracao.get("raio_padrao_km", perfil="producao") == 5
     assert configuracao.get("raio_maximo_km", perfil="producao") == 15
 
 
 def test_perfil_demo_reduz_os_prazos_para_minutos():
     assert configuracao.get("janela_aceite_min", perfil="demo") <= 5
-    assert configuracao.get("liberacao_parcial_min", perfil="demo") <= 10
     for chave, parametro in PARAMETROS.items():
         if chave.endswith("_min"):
             assert parametro.demo <= parametro.producao, chave

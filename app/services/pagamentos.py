@@ -820,30 +820,6 @@ def _em_disputa(db: Session, vaga: Vaga) -> bool:
     )
 
 
-@varredura("liberacao_parcial")
-def liberar_parcialmente_sem_validacao(db: Session) -> int:
-    """Libera a parcela configurada quando a validação facial não acontece no prazo."""
-    alteradas = 0
-    percentual = configuracao.get("liberacao_parcial_pct", db=db)
-    for vaga in _vagas_com_fim_vencido(db, (EstadoVaga.CONCLUIDA,), "liberacao_parcial_min"):
-        if _em_disputa(db, vaga):
-            continue
-        pagamento = pagamento_da_vaga(db, vaga)
-        if pagamento is None or pagamento.estado != EstadoPagamento.RETIDO:
-            continue
-        try:
-            liberar_parcial(db, pagamento, percentual)
-        except ValueError:
-            logger.error(
-                "Percentual de liberação parcial inválido (%s); vaga %s ignorada.",
-                percentual,
-                vaga.id,
-            )
-            continue
-        alteradas += 1
-    return alteradas
-
-
 @varredura("expiracao_pagamentos")
 def expirar_pagamentos(db: Session) -> int:
     """Expira cobranças não pagas no prazo e devolve a vaga à publicação."""

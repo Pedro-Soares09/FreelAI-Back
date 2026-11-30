@@ -393,7 +393,7 @@ def test_falta_do_profissional_estorna_tudo(db):
 
 
 def test_varreduras_do_pagamento_estao_registradas():
-    assert {"conclusao_automatica", "liberacao_parcial", "expiracao_pagamentos"} <= set(
+    assert {"conclusao_automatica", "expiracao_pagamentos"} <= set(
         varreduras.nomes_registrados()
     )
 
@@ -448,28 +448,6 @@ def test_conclusao_automatica_apos_o_prazo_de_confirmacao(db):
     assert cenario.vaga.estado == EstadoVaga.CONCLUIDA
 
 
-def test_liberacao_parcial_automatica_sem_validacao_facial(db):
-    cenario, pagamento = _retido(db)
-    fim = pagamentos.fim_do_servico(cenario.vaga)
-    fixar_relogio(fim + _minutos("confirmacao_conclusao_min", db))
-    pagamentos.concluir_automaticamente(db)
-
-    fixar_relogio(fim + _minutos("liberacao_parcial_min", db) - timedelta(seconds=1))
-    assert pagamentos.liberar_parcialmente_sem_validacao(db) == 0
-
-    avancar_relogio(timedelta(seconds=1))
-    assert pagamentos.liberar_parcialmente_sem_validacao(db) == 1
-    assert pagamentos.liberar_parcialmente_sem_validacao(db) == 0
-    db.refresh(pagamento)
-    db.refresh(cenario.vaga)
-    assert pagamento.estado == EstadoPagamento.LIBERADO_PARCIAL
-    assert cenario.vaga.estado == EstadoVaga.LIBERADA_PARCIAL
-    assert _valores(pagamento, TipoLancamento.LIBERACAO_PROFISSIONAL) == [Decimal("67.50")]
-    assert _valores(pagamento, TipoLancamento.TAXA_PLATAFORMA) == [Decimal("7.50")]
-    assert _valores(pagamento, TipoLancamento.ESTORNO) == [Decimal("75.00")]
-    _conferir_livro_fechado(pagamento)
-
-
 def test_vaga_em_disputa_nunca_e_liberada_automaticamente(db):
     cenario, pagamento = _retido(db)
     fim = pagamentos.fim_do_servico(cenario.vaga)
@@ -479,8 +457,7 @@ def test_vaga_em_disputa_nunca_e_liberada_automaticamente(db):
     db.add(Disputa(vaga_id=cenario.vaga.id, aberta_por_id=cenario.contratante.id, descricao="x"))
     db.commit()
 
-    fixar_relogio(fim + _minutos("liberacao_parcial_min", db) + timedelta(days=30))
-    assert pagamentos.liberar_parcialmente_sem_validacao(db) == 0
+    fixar_relogio(fim + _minutos("confirmacao_conclusao_min", db) + timedelta(days=30))
     assert pagamentos.concluir_automaticamente(db) == 0
 
     db.refresh(pagamento)
@@ -488,23 +465,9 @@ def test_vaga_em_disputa_nunca_e_liberada_automaticamente(db):
     assert pagamentos.saldo_retido(pagamento) == Decimal("150.00")
 
 
-def test_liberacao_parcial_automatica_ignora_vaga_concluida_com_disputa_aberta(db):
-    cenario, pagamento = _retido(db)
-    fim = pagamentos.fim_do_servico(cenario.vaga)
-    fixar_relogio(fim + _minutos("confirmacao_conclusao_min", db))
-    pagamentos.concluir_automaticamente(db)
-    db.add(Disputa(vaga_id=cenario.vaga.id, aberta_por_id=cenario.contratante.id, descricao="x"))
-    db.commit()
-
-    fixar_relogio(fim + _minutos("liberacao_parcial_min", db))
-    assert pagamentos.liberar_parcialmente_sem_validacao(db) == 0
-    db.refresh(pagamento)
-    assert pagamento.estado == EstadoPagamento.RETIDO
-
-
 def test_executar_varreduras_inclui_as_do_pagamento(db):
     resultado = varreduras.executar_varreduras(db)
 
-    assert {"conclusao_automatica", "liberacao_parcial", "expiracao_pagamentos"} <= set(
+    assert {"conclusao_automatica", "expiracao_pagamentos"} <= set(
         resultado["alteracoes"]
     )

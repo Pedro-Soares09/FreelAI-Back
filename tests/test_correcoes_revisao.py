@@ -140,22 +140,8 @@ def test_taxa_fracionaria_e_respeitada(db):
     assert (liquido, taxa) == (Decimal("131.25"), Decimal("18.75"))
 
 
-def test_percentuais_de_taxa_e_liberacao_aceitam_fracao():
+def test_percentual_de_taxa_aceita_fracao():
     assert configuracao.PARAMETROS["taxa_plataforma_pct"].inteiro is False
-    assert configuracao.PARAMETROS["liberacao_parcial_pct"].inteiro is False
-
-
-def test_liberacao_parcial_com_percentual_invalido_nao_derruba_a_varredura(db):
-    cenario, pagamento = _retido(db)
-    cenario.vaga.estado = EstadoVaga.CONCLUIDA
-    db.add(
-        Configuracao(chave="liberacao_parcial_pct", perfil="producao", valor="150", descricao="x")
-    )
-    db.commit()
-    avancar_relogio(timedelta(days=10))
-
-    assert pagamentos.liberar_parcialmente_sem_validacao(db) == 0
-    assert pagamento.estado == EstadoPagamento.RETIDO
 
 
 def test_validacao_facial_nao_libera_com_disputa_aberta(db):
